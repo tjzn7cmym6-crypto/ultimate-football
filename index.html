@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultimate Football</title>
+<style>
+body{margin:0;background:#12351e;color:white;font-family:Arial;text-align:center}
+h1{color:#caff45}
+canvas{width:100%;max-width:950px;background:#176333;display:block;margin:auto}
+button{padding:18px;background:#caff45;border:0;border-radius:12px;font-weight:bold;margin:8px}
+</style>
+</head>
+<body>
+<h1>⚽ ULTIMATE FOOTBALL</h1>
+<h2 id="score">PSG 0 - 0 REAL MADRID</h2>
+<p id="time">00:00</p>
+<canvas id="c" width="900" height="500"></canvas>
+<div>
+<button onclick="move(0,-1)">⬆️</button><br>
+<button onclick="move(-1,0)">⬅️</button>
+<button onclick="move(0,1)">⬇️</button>
+<button onclick="move(1,0)">➡️</button>
+<button onclick="shoot()">TIR ⚽</button>
+<button onclick="pass()">PASSE</button>
+</div>
+<script>
+const c=document.getElementById("c"),x=c.getContext("2d");
+let p={x:180,y:250},b={x:450,y:250,vx:0,vy:0};
+let goals=0,enemy=0,seconds=0;
+function draw(){
+x.clearRect(0,0,900,500);
+x.fillStyle="#176333";x.fillRect(0,0,900,500);
+x.strokeStyle="white";x.lineWidth=3;
+x.strokeRect(25,25,850,450);
+x.beginPath();x.moveTo(450,25);x.lineTo(450,475);
+x.stroke();x.beginPath();x.arc(450,250,65,0,7);x.stroke();
+x.strokeRect(25,170,100,160);x.strokeRect(775,170,100,160);
+function player(a,color){
+x.fillStyle="#0006";x.beginPath();x.arc(a.x+3,a.y+5,15,0,7);x.fill();
+x.fillStyle=color;x.beginPath();x.arc(a.x,a.y,14,0,7);x.fill();
+}
+player(p,"#243fff");player({x:720,y:240},"#e32929");
+x.fillStyle="white";x.beginPath();x.arc(b.x,b.y,8,0,7);x.fill();
+b.x+=b.vx;b.y+=b.vy;b.vx*=.98;b.vy*=.98;
+if(b.y<30||b.y>470)b.vy*=-1;
+if(b.x<30||b.x>870){
+if(b.y>170&&b.y<330){
+if(b.x>870)goals++;else enemy++;
+document.getElementById("score").innerText=`PSG ${goals} - ${enemy} REAL MADRID`;
+b.x=450;b.y=250;b.vx=0;b.vy=0;
+}else b.vx*=-1;
+}
+let d=Math.hypot(p.x-b.x,p.y-b.y);
+if(d<25&&Math.hypot(b.vx,b.vy)<2){b.x=p.x+20;b.y=p.y;}
+requestAnimationFrame(draw);
+}
+function move(dx,dy){
+p.x=Math.max(40,Math.min(860,p.x+dx*25));
+p.y=Math.max(40,Math.min(460,p.y+dy*25));
+}
+function shoot(){
+let d=Math.hypot(p.x-b.x,p.y-b.y);
+if(d<65){b.vx=12;b.vy=(250-b.y)*.055;}
+}
+function pass(){
+let d=Math.hypot(p.x-b.x,p.y-b.y);
+if(d<65){b.vx=7;b.vy=(250-b.y)*.025;}
+}
+setInterval(()=>{
+seconds++;
+document.getElementById("time").innerText=
+String(Math.floor(seconds/60)).padStart(2,"0")+":"+
+String(seconds%60).padStart(2,"0");
+},1000);
+draw();
+</script>
+</body>
+</html>
